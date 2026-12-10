@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:the_word/core/state/app_state.dart';
 import 'package:the_word/core/theme/app_theme.dart';
+import 'package:the_word/features/bible/data/asset_bible_repository.dart';
 import 'package:the_word/features/bible/data/bible_books_data.dart';
 import 'package:the_word/features/bible/domain/bible_book.dart';
 import 'package:the_word/features/bible/presentation/bible_navigation_screen.dart';
@@ -45,6 +46,16 @@ void main() {
       expect(psalms.chapterCount, 150);
       expect(matthew.chapterCount, 28);
       expect(john.chapterCount, 21);
+    });
+
+    test('AssetBibleRepository falls back cleanly to demo verses when assets are absent', () async {
+      final repo = AssetBibleRepository();
+      final verses = await repo.getChapterVerses(43, 1);
+      expect(verses, isNotEmpty);
+      expect(verses.first.bookId, 43);
+      expect(verses.first.chapter, 1);
+      expect(verses.first.englishText, contains('[Demo Scripture Placeholder]'));
+      expect(verses.first.tamilText, contains('[மாதிரி வேத வசனம்]'));
     });
   });
 
