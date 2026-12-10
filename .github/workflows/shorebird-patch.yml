@@ -32,7 +32,14 @@ jobs:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
         run: |
           if [ "${{ github.event.inputs.action }}" = "release" ]; then
-            shorebird release --platforms=android --flutter-version=3.47.4
+            shorebird release --platforms=android --artifact=apk --flutter-version=3.47.4
           else
             shorebird patch --platforms=android --release-version=latest
           fi
+
+      - name: Upload Release APK
+        if: github.event.inputs.action == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-word-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
