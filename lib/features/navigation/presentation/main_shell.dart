@@ -4,7 +4,7 @@ import '../../../core/state/app_state.dart';
 import '../../bible/presentation/bible_navigation_screen.dart';
 import '../../favorites/presentation/favorites_screen.dart';
 import '../../home/presentation/home_screen.dart';
-import '../../inspiration/presentation/daily_inspiration_screen.dart';
+import '../../quiet_time/presentation/quiet_time_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 
 /// Root navigation shell with 5-tab Material 3 NavigationBar,
@@ -15,7 +15,7 @@ class MainShell extends StatelessWidget {
   static const List<Widget> _screens = [
     HomeScreen(),
     BibleNavigationScreen(),
-    DailyInspirationScreen(),
+    QuietTimeScreen(),
     FavoritesScreen(),
     SettingsScreen(),
   ];
@@ -53,9 +53,9 @@ class MainShell extends StatelessWidget {
               label: isTamil ? 'வேதாகமம்' : 'Bible',
             ),
             NavigationDestination(
-              icon: const Icon(Icons.auto_awesome_outlined),
-              selectedIcon: const Icon(Icons.auto_awesome_rounded),
-              label: isTamil ? 'தியானம்' : 'Inspiration',
+              icon: const Icon(Icons.calendar_month_outlined),
+              selectedIcon: const Icon(Icons.calendar_month_rounded),
+              label: isTamil ? 'அமைதி நேரம்' : 'Quiet Time',
             ),
             NavigationDestination(
               icon: const Icon(Icons.favorite_border_rounded),

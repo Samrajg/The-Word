@@ -13,8 +13,8 @@ import 'package:the_word/features/bible/presentation/chapter_selection_screen.da
 import 'package:the_word/features/favorites/domain/favorite_verse.dart';
 import 'package:the_word/features/favorites/presentation/favorites_screen.dart';
 import 'package:the_word/features/home/presentation/home_screen.dart';
-import 'package:the_word/features/inspiration/presentation/daily_inspiration_screen.dart';
 import 'package:the_word/features/navigation/presentation/main_shell.dart';
+import 'package:the_word/features/quiet_time/presentation/quiet_time_screen.dart';
 import 'package:the_word/features/settings/presentation/settings_screen.dart';
 import 'package:the_word/features/splash/presentation/splash_screen.dart';
 
@@ -250,7 +250,7 @@ void main() {
       await tester.pump();
       expect(appState.currentTabIndex, 1);
 
-      await tester.tap(find.text('Inspiration'));
+      await tester.tap(find.text('Quiet Time').last);
       await tester.pump();
       expect(appState.currentTabIndex, 2);
 
@@ -263,7 +263,7 @@ void main() {
       expect(appState.currentTabIndex, 4);
     });
 
-    testWidgets('DailyInspirationScreen displays verse, random, copy, and favorite', (
+    testWidgets('QuietTimeScreen shows calendar, ASPECT/SOAP, and journal fields', (
       WidgetTester tester,
     ) async {
       final appState = AppState();
@@ -274,23 +274,21 @@ void main() {
           appState: appState,
           child: MaterialApp(
             theme: AppTheme.lightTheme,
-            home: const DailyInspirationScreen(),
+            home: const QuietTimeScreen(),
           ),
         ),
       );
 
-      expect(find.text('DAILY VERSE'), findsOneWidget);
-      expect(find.text('Copy'), findsOneWidget);
-      expect(find.text('Share'), findsOneWidget);
-      expect(find.text('Random Verse'), findsOneWidget);
+      expect(find.byType(CalendarDatePicker), findsOneWidget);
+      expect(find.text('ASPECT'), findsOneWidget);
+      expect(find.text('SOAP'), findsOneWidget);
+      expect(find.text('Next'), findsOneWidget);
 
-      await tester.tap(find.text('Random Verse'));
+      await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
-      expect(find.text('RANDOM VERSE'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.favorite_border_rounded));
-      await tester.pump();
-      expect(appState.favorites.length, 1);
+      expect(find.text('About God — What did you understand?'), findsOneWidget);
+      expect(find.text('Save Quiet Time'), findsOneWidget);
     });
 
     testWidgets('FavoritesScreen shows empty state and removes saved verses', (
