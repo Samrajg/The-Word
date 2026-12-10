@@ -273,7 +273,8 @@ class _QuietTimeScreenState extends State<QuietTimeScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.chevron_left_rounded),
+                        tooltip: 'Previous month',
+                        icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
                         onPressed: () {
                           setState(() {
                             _displayedMonth = DateTime(
@@ -291,7 +292,8 @@ class _QuietTimeScreenState extends State<QuietTimeScreen> {
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.chevron_right_rounded),
+                        tooltip: 'Next month',
+                        icon: const Icon(Icons.arrow_forward_ios_rounded, size: 18),
                         onPressed: () {
                           setState(() {
                             _displayedMonth = DateTime(
@@ -412,7 +414,17 @@ class _QuietTimeScreenState extends State<QuietTimeScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: () => _shareWidgetImage(
+            _calendarRepaintKey,
+            'quiet_time_calendar.png',
+            'My Quiet Time Progress — The Word (வார்த்தை)',
+          ),
+          icon: const Icon(Icons.share_rounded, size: 18),
+          label: Text(isTamil ? 'நாட்காட்டியைப் பகிர்' : 'Share Calendar'),
+        ),
+        const SizedBox(height: 16),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(18),

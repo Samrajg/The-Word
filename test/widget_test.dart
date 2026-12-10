@@ -139,10 +139,8 @@ void main() {
 
       expect(find.text('The Word • வார்த்தை'), findsOneWidget);
       expect(find.text('Daily Verse'), findsOneWidget);
-      expect(find.text('Continue Reading'), findsOneWidget);
       expect(find.text('Old Testament'), findsOneWidget);
       expect(find.text('New Testament'), findsOneWidget);
-      expect(find.text('Favorites'), findsOneWidget);
     });
 
     testWidgets('BibleNavigationScreen separates testaments and searches books', (
