@@ -49,9 +49,10 @@ void main() {
   });
 
   group('AppState & Local Persistence Tests', () {
-    test('persists language, theme, font size, and favorites', () async {
+    test('defaults to ThemeMode.system and persists language, theme, font size, and favorites', () async {
       final state1 = AppState();
       await state1.load();
+      expect(state1.themeMode, ThemeMode.system);
 
       await state1.setLanguage(isTamil: true);
       await state1.setThemeMode(ThemeMode.dark);
@@ -78,6 +79,12 @@ void main() {
       expect(state2.fontSize, 22.0);
       expect(state2.favorites.length, 1);
       expect(state2.favorites.first.id, '43:1:1');
+
+      // Return to System Default
+      await state2.setThemeMode(ThemeMode.system);
+      final state3 = AppState();
+      await state3.load();
+      expect(state3.themeMode, ThemeMode.system);
     });
   });
 
@@ -335,6 +342,9 @@ void main() {
       );
 
       expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('System'), findsOneWidget);
+      expect(find.text('Light'), findsOneWidget);
+      expect(find.text('Dark'), findsOneWidget);
 
       await tester.tap(find.text('தமிழ்'));
       await tester.pump();
@@ -344,6 +354,10 @@ void main() {
       await tester.tap(find.text('இருள்'));
       await tester.pump();
       expect(appState.themeMode, ThemeMode.dark);
+
+      await tester.tap(find.text('கணினி'));
+      await tester.pump();
+      expect(appState.themeMode, ThemeMode.system);
     });
   });
 }
