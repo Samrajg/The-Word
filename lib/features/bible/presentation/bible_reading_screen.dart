@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../core/state/app_state.dart';
 import '../../favorites/domain/favorite_verse.dart';
+import '../data/asset_bible_repository.dart';
 import '../data/demo_scripture_data.dart';
 import '../domain/bible_book.dart';
+import '../domain/bible_verse.dart';
 
 /// Distraction-free Bible reading interface with separate Scripture and
 /// Explanation sections, Tamil/English toggle, font size controls, and
@@ -89,10 +91,6 @@ class _BibleReadingScreenState extends State<BibleReadingScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final verses = DemoScriptureData.getDemoVerses(
-      widget.book,
-      _currentChapter,
-    );
     final explanation = DemoScriptureData.getDemoExplanation(
       book: widget.book,
       chapter: _currentChapter,
@@ -175,11 +173,9 @@ class _BibleReadingScreenState extends State<BibleReadingScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Original Scripture Section (Clearly Labelled)
+                        // Original Scripture Section
                         Text(
-                          _isTamil
-                              ? 'வேத வசனம் (மாதிரி)'
-                              : 'SCRIPTURE (DEMO PLACEHOLDER)',
+                          _isTamil ? 'வேத வசனம்' : 'SCRIPTURE',
                           style: theme.textTheme.labelMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.8,
@@ -187,81 +183,102 @@ class _BibleReadingScreenState extends State<BibleReadingScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        ...verses.map(
-                          (verse) {
-                            final scope = context
-                                .dependOnInheritedWidgetOfExactType<AppStateScope>();
-                            final appState = scope?.notifier;
-                            final verseId =
-                                '${widget.book.id}:$_currentChapter:${verse.number}';
-                            final isFav = appState?.isFavorite(verseId) ?? false;
+                        FutureBuilder<List<BibleVerse>>(
+                          future: AssetBibleRepository.instance
+                              .getChapterVerses(widget.book.id, _currentChapter),
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState ==
+                                    ConnectionState.waiting &&
+                                !snapshot.hasData) {
+                              return const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 32),
+                                child: Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              );
+                            }
+                            final verses = snapshot.data ?? [];
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: verses.map((verse) {
+                                final scope =
+                                    context.dependOnInheritedWidgetOfExactType<
+                                        AppStateScope>();
+                                final appState = scope?.notifier;
+                                final verseId =
+                                    '${widget.book.id}:$_currentChapter:${verse.verse}';
+                                final isFav =
+                                    appState?.isFavorite(verseId) ?? false;
 
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 16),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: RichText(
-                                      text: TextSpan(
-                                        style: theme.textTheme.bodyLarge
-                                            ?.copyWith(
-                                          fontSize: _fontSize,
-                                          height: _isTamil ? 1.75 : 1.65,
-                                          color: colorScheme.onSurface,
-                                        ),
-                                        children: [
-                                          TextSpan(
-                                            text: '${verse.number}  ',
-                                            style: TextStyle(
-                                              fontSize: _fontSize * 0.78,
-                                              fontWeight: FontWeight.w700,
-                                              color: colorScheme.primary,
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: RichText(
+                                          text: TextSpan(
+                                            style: theme.textTheme.bodyLarge
+                                                ?.copyWith(
+                                              fontSize: _fontSize,
+                                              height: _isTamil ? 1.75 : 1.65,
+                                              color: colorScheme.onSurface,
                                             ),
+                                            children: [
+                                              TextSpan(
+                                                text: '${verse.verse}  ',
+                                                style: TextStyle(
+                                                  fontSize: _fontSize * 0.78,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: colorScheme.primary,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: _isTamil
+                                                    ? verse.tamilText
+                                                    : verse.englishText,
+                                              ),
+                                            ],
                                           ),
-                                          TextSpan(
-                                            text: _isTamil
-                                                ? verse.tamilText
-                                                : verse.englishText,
-                                          ),
-                                        ],
+                                        ),
                                       ),
-                                    ),
+                                      if (appState != null)
+                                        IconButton(
+                                          tooltip: isFav
+                                              ? 'Remove from favorites'
+                                              : 'Add to favorites',
+                                          visualDensity: VisualDensity.compact,
+                                          onPressed: () {
+                                            appState.toggleFavorite(
+                                              FavoriteVerse(
+                                                bookId: widget.book.id,
+                                                bookEnglishName:
+                                                    widget.book.englishName,
+                                                bookTamilName:
+                                                    widget.book.tamilName,
+                                                chapter: _currentChapter,
+                                                verseNumber: verse.verse,
+                                                englishText: verse.englishText,
+                                                tamilText: verse.tamilText,
+                                                savedInTamil: _isTamil,
+                                              ),
+                                            );
+                                          },
+                                          icon: Icon(
+                                            isFav
+                                                ? Icons.favorite_rounded
+                                                : Icons.favorite_border_rounded,
+                                            size: 20,
+                                            color: isFav
+                                                ? colorScheme.error
+                                                : colorScheme.onSurfaceVariant,
+                                          ),
+                                        ),
+                                    ],
                                   ),
-                                  if (appState != null)
-                                    IconButton(
-                                      tooltip: isFav
-                                          ? 'Remove from favorites'
-                                          : 'Add to favorites',
-                                      visualDensity: VisualDensity.compact,
-                                      onPressed: () {
-                                        appState.toggleFavorite(
-                                          FavoriteVerse(
-                                            bookId: widget.book.id,
-                                            bookEnglishName:
-                                                widget.book.englishName,
-                                            bookTamilName:
-                                                widget.book.tamilName,
-                                            chapter: _currentChapter,
-                                            verseNumber: verse.number,
-                                            englishText: verse.englishText,
-                                            tamilText: verse.tamilText,
-                                            savedInTamil: _isTamil,
-                                          ),
-                                        );
-                                      },
-                                      icon: Icon(
-                                        isFav
-                                            ? Icons.favorite_rounded
-                                            : Icons.favorite_border_rounded,
-                                        size: 20,
-                                        color: isFav
-                                            ? colorScheme.error
-                                            : colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                ],
-                              ),
+                                );
+                              }).toList(),
                             );
                           },
                         ),

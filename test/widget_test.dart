@@ -48,14 +48,14 @@ void main() {
       expect(john.chapterCount, 21);
     });
 
-    test('AssetBibleRepository falls back cleanly to demo verses when assets are absent', () async {
+    test('AssetBibleRepository loads real English and Tamil verses', () async {
       final repo = AssetBibleRepository();
       final verses = await repo.getChapterVerses(43, 1);
       expect(verses, isNotEmpty);
       expect(verses.first.bookId, 43);
       expect(verses.first.chapter, 1);
-      expect(verses.first.englishText, contains('[Demo Scripture Placeholder]'));
-      expect(verses.first.tamilText, contains('[மாதிரி வேத வசனம்]'));
+      expect(verses.first.englishText, contains('In the beginning was the Word'));
+      expect(verses.first.tamilText, isNotEmpty);
     });
   });
 
@@ -138,7 +138,7 @@ void main() {
       );
 
       expect(find.text('The Word • வார்த்தை'), findsOneWidget);
-      expect(find.text('Daily Verse Preview'), findsOneWidget);
+      expect(find.text('Daily Verse'), findsOneWidget);
       expect(find.text('Continue Reading'), findsOneWidget);
       expect(find.text('Old Testament'), findsOneWidget);
       expect(find.text('New Testament'), findsOneWidget);
@@ -206,13 +206,13 @@ void main() {
         );
 
         expect(find.text('Chapter 1'), findsOneWidget);
-        expect(find.text('SCRIPTURE (DEMO PLACEHOLDER)'), findsOneWidget);
+        expect(find.text('SCRIPTURE'), findsOneWidget);
         expect(find.text('SIMPLE EXPLANATION (DEMO)'), findsOneWidget);
 
         await tester.tap(find.text('தமிழ்'));
         await tester.pump();
         expect(find.text('அதிகாரம் 1'), findsOneWidget);
-        expect(find.text('வேத வசனம் (மாதிரி)'), findsOneWidget);
+        expect(find.text('வேத வசனம்'), findsOneWidget);
         expect(find.text('எளிய விளக்கம் (மாதிரி)'), findsOneWidget);
 
         await tester.tap(find.text('Next'));
@@ -279,14 +279,14 @@ void main() {
         ),
       );
 
-      expect(find.text('DAILY DEMO'), findsOneWidget);
+      expect(find.text('DAILY VERSE'), findsOneWidget);
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Share'), findsOneWidget);
-      expect(find.text('Random Demo Verse'), findsOneWidget);
+      expect(find.text('Random Verse'), findsOneWidget);
 
-      await tester.tap(find.text('Random Demo Verse'));
-      await tester.pump();
-      expect(find.text('RANDOM DEMO'), findsOneWidget);
+      await tester.tap(find.text('Random Verse'));
+      await tester.pumpAndSettle();
+      expect(find.text('RANDOM VERSE'), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.favorite_border_rounded));
       await tester.pump();
