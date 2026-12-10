@@ -1,16 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:the_word/core/state/app_state.dart';
 import 'package:the_word/core/theme/app_theme.dart';
 import 'package:the_word/features/bible/data/bible_books_data.dart';
 import 'package:the_word/features/bible/domain/bible_book.dart';
 import 'package:the_word/features/bible/presentation/bible_navigation_screen.dart';
 import 'package:the_word/features/bible/presentation/bible_reading_screen.dart';
 import 'package:the_word/features/bible/presentation/chapter_selection_screen.dart';
+import 'package:the_word/features/favorites/domain/favorite_verse.dart';
+import 'package:the_word/features/favorites/presentation/favorites_screen.dart';
 import 'package:the_word/features/home/presentation/home_screen.dart';
+import 'package:the_word/features/inspiration/presentation/daily_inspiration_screen.dart';
+import 'package:the_word/features/navigation/presentation/main_shell.dart';
+import 'package:the_word/features/settings/presentation/settings_screen.dart';
 import 'package:the_word/features/splash/presentation/splash_screen.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   group('Bible Book Metadata Verification', () {
     test('contains exactly 66 books (39 OT + 27 NT)', () {
       expect(allBibleBooks.length, 66);
@@ -37,15 +48,54 @@ void main() {
     });
   });
 
+  group('AppState & Local Persistence Tests', () {
+    test('persists language, theme, font size, and favorites', () async {
+      final state1 = AppState();
+      await state1.load();
+
+      await state1.setLanguage(isTamil: true);
+      await state1.setThemeMode(ThemeMode.dark);
+      await state1.setFontSize(22.0);
+      await state1.toggleFavorite(
+        const FavoriteVerse(
+          bookId: 43,
+          bookEnglishName: 'John',
+          bookTamilName: 'யோவான்',
+          chapter: 1,
+          verseNumber: 1,
+          englishText: 'Demo English',
+          tamilText: 'மாதிரி தமிழ்',
+          savedInTamil: true,
+        ),
+      );
+
+      // Simulate app restart with a fresh AppState instance
+      final state2 = AppState();
+      await state2.load();
+
+      expect(state2.isTamil, isTrue);
+      expect(state2.themeMode, ThemeMode.dark);
+      expect(state2.fontSize, 22.0);
+      expect(state2.favorites.length, 1);
+      expect(state2.favorites.first.id, '43:1:1');
+    });
+  });
+
   group('Phase 2 Core UI & Navigation Tests', () {
-    testWidgets('SplashScreen displays branding and navigates to HomeScreen', (
+    testWidgets('SplashScreen displays branding and navigates to MainShell', (
       WidgetTester tester,
     ) async {
+      final appState = AppState();
+      await appState.load();
+
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.lightTheme,
-          home: const SplashScreen(
-            splashDuration: Duration(milliseconds: 100),
+        AppStateScope(
+          appState: appState,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const SplashScreen(
+              splashDuration: Duration(milliseconds: 100),
+            ),
           ),
         ),
       );
@@ -56,7 +106,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
       await tester.pumpAndSettle();
 
-      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(MainShell), findsOneWidget);
     });
 
     testWidgets('HomeScreen displays all required sections and shortcuts', (
@@ -90,13 +140,11 @@ void main() {
       expect(find.text('Genesis'), findsOneWidget);
       expect(find.text('ஆதியாகமம்'), findsOneWidget);
 
-      // Search in English
       await tester.enterText(find.byType(TextField), 'Psalms');
       await tester.pump();
       expect(find.text('சங்கீதம்'), findsOneWidget);
       expect(find.text('Genesis'), findsNothing);
 
-      // Clear search and switch to New Testament
       await tester.enterText(find.byType(TextField), '');
       await tester.pump();
       await tester.tap(find.text('New Testament (27)'));
@@ -139,28 +187,163 @@ void main() {
           ),
         );
 
-        // Initial English state
         expect(find.text('Chapter 1'), findsOneWidget);
         expect(find.text('SCRIPTURE (DEMO PLACEHOLDER)'), findsOneWidget);
         expect(find.text('SIMPLE EXPLANATION (DEMO)'), findsOneWidget);
 
-        // Toggle to Tamil
         await tester.tap(find.text('தமிழ்'));
         await tester.pump();
         expect(find.text('அதிகாரம் 1'), findsOneWidget);
         expect(find.text('வேத வசனம் (மாதிரி)'), findsOneWidget);
         expect(find.text('எளிய விளக்கம் (மாதிரி)'), findsOneWidget);
 
-        // Next chapter navigation
         await tester.tap(find.text('Next'));
         await tester.pump();
         expect(find.text('அதிகாரம் 2'), findsOneWidget);
 
-        // Previous chapter navigation
         await tester.tap(find.text('Previous'));
         await tester.pump();
         expect(find.text('அதிகாரம் 1'), findsOneWidget);
       },
     );
+  });
+
+  group('Phase 3 Feature Tests', () {
+    testWidgets('MainShell switches between all 5 bottom navigation tabs', (
+      WidgetTester tester,
+    ) async {
+      final appState = AppState();
+      await appState.load();
+
+      await tester.pumpWidget(
+        AppStateScope(
+          appState: appState,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const MainShell(),
+          ),
+        ),
+      );
+
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(appState.currentTabIndex, 0);
+
+      await tester.tap(find.text('Bible'));
+      await tester.pump();
+      expect(appState.currentTabIndex, 1);
+
+      await tester.tap(find.text('Inspiration'));
+      await tester.pump();
+      expect(appState.currentTabIndex, 2);
+
+      await tester.tap(find.text('Favorites').last);
+      await tester.pump();
+      expect(appState.currentTabIndex, 3);
+
+      await tester.tap(find.text('Settings'));
+      await tester.pump();
+      expect(appState.currentTabIndex, 4);
+    });
+
+    testWidgets('DailyInspirationScreen displays verse, random, copy, and favorite', (
+      WidgetTester tester,
+    ) async {
+      final appState = AppState();
+      await appState.load();
+
+      await tester.pumpWidget(
+        AppStateScope(
+          appState: appState,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const DailyInspirationScreen(),
+          ),
+        ),
+      );
+
+      expect(find.text('DAILY DEMO'), findsOneWidget);
+      expect(find.text('Copy'), findsOneWidget);
+      expect(find.text('Share'), findsOneWidget);
+      expect(find.text('Random Demo Verse'), findsOneWidget);
+
+      await tester.tap(find.text('Random Demo Verse'));
+      await tester.pump();
+      expect(find.text('RANDOM DEMO'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.favorite_border_rounded));
+      await tester.pump();
+      expect(appState.favorites.length, 1);
+    });
+
+    testWidgets('FavoritesScreen shows empty state and removes saved verses', (
+      WidgetTester tester,
+    ) async {
+      final appState = AppState();
+      await appState.load();
+
+      await tester.pumpWidget(
+        AppStateScope(
+          appState: appState,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const FavoritesScreen(),
+          ),
+        ),
+      );
+
+      expect(find.text('No Favorites Yet'), findsOneWidget);
+
+      await appState.toggleFavorite(
+        const FavoriteVerse(
+          bookId: 43,
+          bookEnglishName: 'John',
+          bookTamilName: 'யோவான்',
+          chapter: 1,
+          verseNumber: 1,
+          englishText: 'Demo English',
+          tamilText: 'மாதிரி தமிழ்',
+          savedInTamil: false,
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('John 1:1'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.delete_outline_rounded));
+      await tester.pump();
+      expect(find.text('No Favorites Yet'), findsOneWidget);
+    });
+
+    testWidgets('SettingsScreen updates language and theme mode', (
+      WidgetTester tester,
+    ) async {
+      final appState = AppState();
+      await appState.load();
+
+      await tester.pumpWidget(
+        AppStateScope(
+          appState: appState,
+          child: ListenableBuilder(
+            listenable: appState,
+            builder: (context, _) => MaterialApp(
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: appState.themeMode,
+              home: const SettingsScreen(),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Settings'), findsOneWidget);
+
+      await tester.tap(find.text('தமிழ்'));
+      await tester.pump();
+      expect(appState.isTamil, isTrue);
+      expect(find.text('அமைப்புகள்'), findsOneWidget);
+
+      await tester.tap(find.text('இருள்'));
+      await tester.pump();
+      expect(appState.themeMode, ThemeMode.dark);
+    });
   });
 }

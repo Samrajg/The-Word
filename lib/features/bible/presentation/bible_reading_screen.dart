@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/state/app_state.dart';
+import '../../favorites/domain/favorite_verse.dart';
 import '../data/demo_scripture_data.dart';
 import '../domain/bible_book.dart';
 
@@ -24,6 +26,7 @@ class _BibleReadingScreenState extends State<BibleReadingScreen> {
   late int _currentChapter;
   bool _isTamil = false;
   double _fontSize = 18.0;
+  bool _initializedFromState = false;
 
   static const double _minFontSize = 14.0;
   static const double _maxFontSize = 26.0;
@@ -32,6 +35,19 @@ class _BibleReadingScreenState extends State<BibleReadingScreen> {
   void initState() {
     super.initState();
     _currentChapter = widget.initialChapter.clamp(1, widget.book.chapterCount);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initializedFromState) {
+      final scope = context.dependOnInheritedWidgetOfExactType<AppStateScope>();
+      if (scope != null) {
+        _isTamil = scope.notifier!.isTamil;
+        _fontSize = scope.notifier!.fontSize;
+      }
+      _initializedFromState = true;
+    }
   }
 
   bool get _hasPreviousChapter => _currentChapter > 1;
@@ -172,33 +188,82 @@ class _BibleReadingScreenState extends State<BibleReadingScreen> {
                         ),
                         const SizedBox(height: 12),
                         ...verses.map(
-                          (verse) => Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: RichText(
-                              text: TextSpan(
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  fontSize: _fontSize,
-                                  height: _isTamil ? 1.75 : 1.65,
-                                  color: colorScheme.onSurface,
-                                ),
+                          (verse) {
+                            final scope = context
+                                .dependOnInheritedWidgetOfExactType<AppStateScope>();
+                            final appState = scope?.notifier;
+                            final verseId =
+                                '${widget.book.id}:$_currentChapter:${verse.number}';
+                            final isFav = appState?.isFavorite(verseId) ?? false;
+
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  TextSpan(
-                                    text: '${verse.number}  ',
-                                    style: TextStyle(
-                                      fontSize: _fontSize * 0.78,
-                                      fontWeight: FontWeight.w700,
-                                      color: colorScheme.primary,
+                                  Expanded(
+                                    child: RichText(
+                                      text: TextSpan(
+                                        style: theme.textTheme.bodyLarge
+                                            ?.copyWith(
+                                          fontSize: _fontSize,
+                                          height: _isTamil ? 1.75 : 1.65,
+                                          color: colorScheme.onSurface,
+                                        ),
+                                        children: [
+                                          TextSpan(
+                                            text: '${verse.number}  ',
+                                            style: TextStyle(
+                                              fontSize: _fontSize * 0.78,
+                                              fontWeight: FontWeight.w700,
+                                              color: colorScheme.primary,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: _isTamil
+                                                ? verse.tamilText
+                                                : verse.englishText,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                  TextSpan(
-                                    text: _isTamil
-                                        ? verse.tamilText
-                                        : verse.englishText,
-                                  ),
+                                  if (appState != null)
+                                    IconButton(
+                                      tooltip: isFav
+                                          ? 'Remove from favorites'
+                                          : 'Add to favorites',
+                                      visualDensity: VisualDensity.compact,
+                                      onPressed: () {
+                                        appState.toggleFavorite(
+                                          FavoriteVerse(
+                                            bookId: widget.book.id,
+                                            bookEnglishName:
+                                                widget.book.englishName,
+                                            bookTamilName:
+                                                widget.book.tamilName,
+                                            chapter: _currentChapter,
+                                            verseNumber: verse.number,
+                                            englishText: verse.englishText,
+                                            tamilText: verse.tamilText,
+                                            savedInTamil: _isTamil,
+                                          ),
+                                        );
+                                      },
+                                      icon: Icon(
+                                        isFav
+                                            ? Icons.favorite_rounded
+                                            : Icons.favorite_border_rounded,
+                                        size: 20,
+                                        color: isFav
+                                            ? colorScheme.error
+                                            : colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
                                 ],
                               ),
-                            ),
-                          ),
+                            );
+                          },
                         ),
 
                         const SizedBox(height: 16),
