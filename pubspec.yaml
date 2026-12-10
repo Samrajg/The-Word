@@ -62,6 +62,7 @@ flutter:
   assets:
     - shorebird.yaml
     - assets/images/app_logo.png
+    - assets/data/
 
 flutter_launcher_icons:
   android: true
