@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../core/state/app_state.dart';
 import '../../../shared/widgets/section_header.dart';
+import '../../bible/data/asset_bible_repository.dart';
 import '../../bible/data/bible_books_data.dart';
 import '../../bible/domain/bible_book.dart';
+import '../../bible/domain/bible_verse.dart';
 import '../../bible/presentation/bible_navigation_screen.dart';
 import '../../bible/presentation/bible_reading_screen.dart';
 
@@ -109,59 +111,68 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
 
-                  // Daily Bible Verse Preview Card (Demonstration Content)
+                  // Daily Bible Verse Preview Card
                   const SectionHeader(
-                    title: 'Daily Verse Preview',
-                    subtitle: 'Demonstration content',
+                    title: 'Daily Verse',
+                    subtitle: 'Scripture for today',
                   ),
                   const SizedBox(height: 12),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: colorScheme.tertiary.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color:
-                                    colorScheme.tertiary.withValues(alpha: 0.5),
+                  FutureBuilder<BibleVerse?>(
+                    future: AssetBibleRepository.instance.getVerse(43, 3, 16),
+                    builder: (context, snapshot) {
+                      final verse = snapshot.data;
+                      final text = verse?.englishText ??
+                          'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.';
+                      return Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colorScheme.tertiary
+                                      .withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: colorScheme.tertiary
+                                        .withValues(alpha: 0.5),
+                                  ),
+                                ),
+                                child: Text(
+                                  'DAILY VERSE',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: colorScheme.tertiary,
+                                    letterSpacing: 0.8,
+                                  ),
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              'DEMO VERSE',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: colorScheme.tertiary,
-                                letterSpacing: 0.8,
+                              const SizedBox(height: 14),
+                              Text(
+                                '“$text”',
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  height: 1.6,
+                                  color: colorScheme.onSurface,
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'John 3:16 • யோவான் 3:16',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 14),
-                          Text(
-                            '“[Demo Scripture Placeholder] Daily verse text will appear here once licensed English and Tamil Bible datasets are integrated.”',
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              height: 1.6,
-                              color: colorScheme.onSurface,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'John 3:16 • யோவான் 3:16 (Demo Reference)',
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: colorScheme.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 24),
 

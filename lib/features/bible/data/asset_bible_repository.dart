@@ -10,6 +10,8 @@ import 'demo_scripture_data.dart';
 /// Loads licensed English & Tamil Bible JSON assets from `assets/data/`,
 /// falling back cleanly to demonstration placeholders when datasets are not yet bundled.
 class AssetBibleRepository implements BibleRepository {
+  static final AssetBibleRepository instance = AssetBibleRepository();
+
   AssetBibleRepository({
     AssetBundle? bundle,
     this.englishAssetPath = 'assets/data/bible_en.json',

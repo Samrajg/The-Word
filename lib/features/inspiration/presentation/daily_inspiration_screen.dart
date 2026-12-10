@@ -5,9 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/state/app_state.dart';
+import '../../bible/data/asset_bible_repository.dart';
 import '../../bible/data/bible_books_data.dart';
 import '../../bible/data/demo_scripture_data.dart';
 import '../../bible/domain/bible_book.dart';
+import '../../bible/domain/bible_verse.dart';
 import '../../favorites/domain/favorite_verse.dart';
 
 /// Daily Inspiration Screen featuring a daily/random demonstration verse,
@@ -23,7 +25,7 @@ class _DailyInspirationScreenState extends State<DailyInspirationScreen> {
   final Random _random = Random();
   late BibleBook _currentBook;
   late int _currentChapter;
-  late DemoVerse _currentVerse;
+  late BibleVerse _currentVerse;
   bool _isDailyMode = true;
 
   @override
@@ -32,24 +34,36 @@ class _DailyInspirationScreenState extends State<DailyInspirationScreen> {
     _loadDailyVerse();
   }
 
-  void _loadDailyVerse() {
-    // Deterministic daily selection from valid books
-    final dayOfYear = DateTime.now().difference(DateTime(DateTime.now().year)).inDays;
+  Future<void> _loadDailyVerse() async {
+    final dayOfYear =
+        DateTime.now().difference(DateTime(DateTime.now().year)).inDays;
     final book = allBibleBooks[dayOfYear % allBibleBooks.length];
     final chapter = (dayOfYear % book.chapterCount) + 1;
-    final verses = DemoScriptureData.getDemoVerses(book, chapter);
+    _currentBook = book;
+    _currentChapter = chapter;
+    _currentVerse = BibleVerse(
+      bookId: book.id,
+      chapter: chapter,
+      verse: 1,
+      englishText: 'Loading...',
+      tamilText: 'ஏற்றுகிறது...',
+    );
+    _isDailyMode = true;
+
+    final verses =
+        await AssetBibleRepository.instance.getChapterVerses(book.id, chapter);
+    if (!mounted || verses.isEmpty) return;
     setState(() {
-      _currentBook = book;
-      _currentChapter = chapter;
       _currentVerse = verses.first;
-      _isDailyMode = true;
     });
   }
 
-  void _loadRandomVerse() {
+  Future<void> _loadRandomVerse() async {
     final book = allBibleBooks[_random.nextInt(allBibleBooks.length)];
     final chapter = _random.nextInt(book.chapterCount) + 1;
-    final verses = DemoScriptureData.getDemoVerses(book, chapter);
+    final verses =
+        await AssetBibleRepository.instance.getChapterVerses(book.id, chapter);
+    if (!mounted || verses.isEmpty) return;
     final verse = verses[_random.nextInt(verses.length)];
     setState(() {
       _currentBook = book;
@@ -65,7 +79,7 @@ class _DailyInspirationScreenState extends State<DailyInspirationScreen> {
       bookEnglishName: _currentBook.englishName,
       bookTamilName: _currentBook.tamilName,
       chapter: _currentChapter,
-      verseNumber: _currentVerse.number,
+      verseNumber: _currentVerse.verse,
       englishText: _currentVerse.englishText,
       tamilText: _currentVerse.tamilText,
       savedInTamil: isTamil,
@@ -74,8 +88,8 @@ class _DailyInspirationScreenState extends State<DailyInspirationScreen> {
 
   Future<void> _copyVerse(bool isTamil) async {
     final ref = isTamil
-        ? '${_currentBook.tamilName} $_currentChapter:${_currentVerse.number}'
-        : '${_currentBook.englishName} $_currentChapter:${_currentVerse.number}';
+        ? '${_currentBook.tamilName} $_currentChapter:${_currentVerse.verse}'
+        : '${_currentBook.englishName} $_currentChapter:${_currentVerse.verse}';
     final text = isTamil ? _currentVerse.tamilText : _currentVerse.englishText;
     await Clipboard.setData(ClipboardData(text: '$text\n— $ref'));
     if (!mounted) return;
@@ -89,8 +103,8 @@ class _DailyInspirationScreenState extends State<DailyInspirationScreen> {
 
   Future<void> _shareVerse(bool isTamil) async {
     final ref = isTamil
-        ? '${_currentBook.tamilName} $_currentChapter:${_currentVerse.number}'
-        : '${_currentBook.englishName} $_currentChapter:${_currentVerse.number}';
+        ? '${_currentBook.tamilName} $_currentChapter:${_currentVerse.verse}'
+        : '${_currentBook.englishName} $_currentChapter:${_currentVerse.verse}';
     final text = isTamil ? _currentVerse.tamilText : _currentVerse.englishText;
     await Share.share('$text\n— $ref (The Word • வார்த்தை)');
   }
@@ -102,11 +116,11 @@ class _DailyInspirationScreenState extends State<DailyInspirationScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final verseId = '${_currentBook.id}:$_currentChapter:${_currentVerse.number}';
+    final verseId = '${_currentBook.id}:$_currentChapter:${_currentVerse.verse}';
     final isFav = appState.isFavorite(verseId);
     final reference = isTamil
-        ? '${_currentBook.tamilName} $_currentChapter:${_currentVerse.number}'
-        : '${_currentBook.englishName} $_currentChapter:${_currentVerse.number}';
+        ? '${_currentBook.tamilName} $_currentChapter:${_currentVerse.verse}'
+        : '${_currentBook.englishName} $_currentChapter:${_currentVerse.verse}';
     final verseText = isTamil ? _currentVerse.tamilText : _currentVerse.englishText;
     final explanation = DemoScriptureData.getDemoExplanation(
       book: _currentBook,
@@ -155,8 +169,8 @@ class _DailyInspirationScreenState extends State<DailyInspirationScreen> {
                                 ),
                                 child: Text(
                                   _isDailyMode
-                                      ? (isTamil ? 'தினசரி மாதிரி' : 'DAILY DEMO')
-                                      : (isTamil ? 'சீரற்ற மாதிரி' : 'RANDOM DEMO'),
+                                      ? (isTamil ? 'தினசரி வசனம்' : 'DAILY VERSE')
+                                      : (isTamil ? 'சீரற்ற வசனம்' : 'RANDOM VERSE'),
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     fontWeight: FontWeight.w700,
                                     color: colorScheme.onPrimaryContainer,
@@ -227,7 +241,7 @@ class _DailyInspirationScreenState extends State<DailyInspirationScreen> {
                     onPressed: _loadRandomVerse,
                     icon: const Icon(Icons.shuffle_rounded),
                     label: Text(
-                      isTamil ? 'மற்றொரு மாதிரி வசனம்' : 'Random Demo Verse',
+                      isTamil ? 'மற்றொரு வசனம்' : 'Random Verse',
                     ),
                   ),
                   const SizedBox(height: 24),
