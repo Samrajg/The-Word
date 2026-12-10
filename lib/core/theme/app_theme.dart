@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'kingdom_blue_colors.dart';
 
@@ -47,10 +48,15 @@ class AppTheme {
       surfaceContainerHighest: palette.selectedBackground,
     );
 
+    final loraFamily = GoogleFonts.lora().fontFamily;
+    final tamilFamily = GoogleFonts.notoSansTamil().fontFamily;
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
+      fontFamily: loraFamily,
+      fontFamilyFallback: [?tamilFamily],
       scaffoldBackgroundColor: palette.background,
       extensions: [palette],
       appBarTheme: AppBarTheme(
