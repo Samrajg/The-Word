@@ -279,16 +279,25 @@ void main() {
         ),
       );
 
-      expect(find.byType(CalendarDatePicker), findsOneWidget);
+      expect(find.text('Completed'), findsOneWidget);
+      expect(find.text('Skipped'), findsOneWidget);
       expect(find.text('ASPECT'), findsOneWidget);
       expect(find.text('SOAP'), findsOneWidget);
       expect(find.text('Next'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Next'));
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
       expect(find.text('About God — What did you understand?'), findsOneWidget);
       expect(find.text('Save Quiet Time'), findsOneWidget);
+      expect(find.text('Share'), findsOneWidget);
+      expect(find.text('Back'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Save Quiet Time'));
+      await tester.tap(find.text('Save Quiet Time'));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved'), findsOneWidget);
     });
 
     testWidgets('FavoritesScreen shows empty state and removes saved verses', (
