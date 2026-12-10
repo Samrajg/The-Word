@@ -111,4 +111,34 @@ class AssetBibleRepository implements BibleRepository {
     }
     return null;
   }
+
+  /// Searches across all 31,102 English and Tamil verses.
+  Future<List<BibleVerse>> searchVerses(String query, {int limit = 50}) async {
+    await _ensureLoaded();
+    final trimmed = query.trim().toLowerCase();
+    if (trimmed.isEmpty || _englishIndex == null || _tamilIndex == null) {
+      return [];
+    }
+
+    final results = <BibleVerse>[];
+    for (final entry in _englishIndex!.entries) {
+      final enText = entry.value;
+      final taText = _tamilIndex![entry.key] ?? '';
+      if (enText.toLowerCase().contains(trimmed) ||
+          taText.toLowerCase().contains(trimmed)) {
+        final parts = entry.key.split(':');
+        results.add(
+          BibleVerse(
+            bookId: int.parse(parts[0]),
+            chapter: int.parse(parts[1]),
+            verse: int.parse(parts[2]),
+            englishText: enText,
+            tamilText: taText,
+          ),
+        );
+        if (results.length >= limit) break;
+      }
+    }
+    return results;
+  }
 }

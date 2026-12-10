@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/services/notification_service.dart';
 import '../../../core/state/app_state.dart';
 import '../../../shared/widgets/section_header.dart';
 
@@ -17,6 +18,26 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(isTamil ? 'அமைப்புகள்' : 'Settings'),
+        actions: [
+          IconButton(
+            tooltip: isTamil ? 'புதுப்பி' : 'Refresh',
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: () async {
+              await appState.load();
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    isTamil
+                        ? 'பயன்பாடு புதுப்பிக்கப்பட்டது'
+                        : 'App data refreshed',
+                  ),
+                  duration: const Duration(seconds: 2),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -153,6 +174,77 @@ class SettingsScreen extends StatelessWidget {
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Daily Reminder Notification
+                  SectionHeader(
+                    title: isTamil ? 'தினசரி நினைவூட்டல்' : 'Daily Reminder',
+                    subtitle: isTamil
+                        ? 'அமைதி நேரத்திற்கான தினசரி அறிவிப்பு'
+                        : 'Schedule a daily Quiet Time notification',
+                  ),
+                  const SizedBox(height: 10),
+                  Card(
+                    child: Column(
+                      children: [
+                        SwitchListTile(
+                          title: Text(
+                            isTamil
+                                ? 'தினசரி நினைவூட்டல்'
+                                : 'Enable Daily Reminder',
+                          ),
+                          subtitle: Text(
+                            '${appState.reminderHour.toString().padLeft(2, '0')}:${appState.reminderMinute.toString().padLeft(2, '0')}',
+                          ),
+                          value: appState.reminderEnabled,
+                          onChanged: (enabled) async {
+                            await appState.setReminder(enabled: enabled);
+                            if (enabled) {
+                              await NotificationService.instance
+                                  .scheduleDailyReminder(
+                                hour: appState.reminderHour,
+                                minute: appState.reminderMinute,
+                                isTamil: isTamil,
+                              );
+                            } else {
+                              await NotificationService.instance
+                                  .cancelReminders();
+                            }
+                          },
+                        ),
+                        if (appState.reminderEnabled)
+                          ListTile(
+                            leading: const Icon(Icons.access_time_rounded),
+                            title: Text(
+                              isTamil ? 'நேரத்தை மாற்று' : 'Change Reminder Time',
+                            ),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () async {
+                              final picked = await showTimePicker(
+                                context: context,
+                                initialTime: TimeOfDay(
+                                  hour: appState.reminderHour,
+                                  minute: appState.reminderMinute,
+                                ),
+                              );
+                              if (picked != null) {
+                                await appState.setReminder(
+                                  enabled: true,
+                                  hour: picked.hour,
+                                  minute: picked.minute,
+                                );
+                                await NotificationService.instance
+                                    .scheduleDailyReminder(
+                                  hour: picked.hour,
+                                  minute: picked.minute,
+                                  isTamil: isTamil,
+                                );
+                              }
+                            },
+                          ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 24),

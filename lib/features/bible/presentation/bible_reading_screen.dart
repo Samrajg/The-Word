@@ -100,6 +100,84 @@ class _BibleReadingScreenState extends State<BibleReadingScreen> {
     }
   }
 
+  void _showHighlightSheet(
+    BuildContext context,
+    AppState appState,
+    String verseId,
+    int verseNumber,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _isTamil
+                      ? 'வசனம் $verseNumber — நிறமிடு'
+                      : 'Highlight Verse $verseNumber',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _HighlightChip(
+                      label: 'Gold',
+                      color: const Color(0xFFC7A45A),
+                      onTap: () {
+                        appState.setHighlight(verseId, 'gold');
+                        Navigator.of(sheetContext).pop();
+                      },
+                    ),
+                    _HighlightChip(
+                      label: 'Blue',
+                      color: const Color(0xFF233E63),
+                      onTap: () {
+                        appState.setHighlight(verseId, 'blue');
+                        Navigator.of(sheetContext).pop();
+                      },
+                    ),
+                    _HighlightChip(
+                      label: 'Sage',
+                      color: const Color(0xFF4A6B5D),
+                      onTap: () {
+                        appState.setHighlight(verseId, 'sage');
+                        Navigator.of(sheetContext).pop();
+                      },
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        appState.setHighlight(verseId, null);
+                        Navigator.of(sheetContext).pop();
+                      },
+                      child: const Text('Clear'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Color? _resolveHighlightColor(String? key) {
+    return switch (key) {
+      'gold' => const Color(0xFFC7A45A).withValues(alpha: 0.22),
+      'blue' => const Color(0xFF233E63).withValues(alpha: 0.16),
+      'sage' => const Color(0xFF4A6B5D).withValues(alpha: 0.20),
+      _ => null,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -222,10 +300,33 @@ class _BibleReadingScreenState extends State<BibleReadingScreen> {
                                     '${widget.book.id}:$_currentChapter:${verse.verse}';
                                 final isFav =
                                     appState?.isFavorite(verseId) ?? false;
+                                final highlightBg = _resolveHighlightColor(
+                                  appState?.highlightFor(verseId),
+                                );
 
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 16),
-                                  child: Row(
+                                return InkWell(
+                                  borderRadius: BorderRadius.circular(10),
+                                  onTap: appState == null
+                                      ? null
+                                      : () => _showHighlightSheet(
+                                            context,
+                                            appState,
+                                            verseId,
+                                            verse.verse,
+                                          ),
+                                  child: Container(
+                                    margin: const EdgeInsets.only(bottom: 12),
+                                    padding: highlightBg != null
+                                        ? const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 8,
+                                          )
+                                        : const EdgeInsets.only(bottom: 4),
+                                    decoration: BoxDecoration(
+                                      color: highlightBg,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Row(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
@@ -289,6 +390,7 @@ class _BibleReadingScreenState extends State<BibleReadingScreen> {
                                           ),
                                         ),
                                     ],
+                                  ),
                                   ),
                                 );
                               }).toList(),
@@ -386,6 +488,34 @@ class _BibleReadingScreenState extends State<BibleReadingScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _HighlightChip extends StatelessWidget {
+  const _HighlightChip({
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(24),
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CircleAvatar(radius: 18, backgroundColor: color),
+          const SizedBox(height: 4),
+          Text(label, style: Theme.of(context).textTheme.labelSmall),
+        ],
       ),
     );
   }

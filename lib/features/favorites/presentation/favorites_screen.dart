@@ -1,4 +1,8 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/state/app_state.dart';
 import '../../bible/data/bible_books_data.dart';
@@ -21,6 +25,104 @@ class FavoritesScreen extends StatelessWidget {
           initialChapter: fav.chapter,
         ),
       ),
+    );
+  }
+
+  Future<void> _shareVerseCard(BuildContext context, FavoriteVerse fav) async {
+    final cardKey = GlobalKey();
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        final theme = Theme.of(dialogContext);
+        final colorScheme = theme.colorScheme;
+        return AlertDialog(
+          contentPadding: const EdgeInsets.all(16),
+          content: RepaintBoundary(
+            key: cardKey,
+            child: Container(
+              width: 300,
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    colorScheme.primary,
+                    colorScheme.primary.withValues(alpha: 0.85),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'The Word • வார்த்தை',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colorScheme.tertiary,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    '“${fav.displayText}”',
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: Colors.white,
+                      height: 1.6,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    fav.reference,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: colorScheme.tertiary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Close'),
+            ),
+            FilledButton.icon(
+              onPressed: () async {
+                try {
+                  final boundary = cardKey.currentContext?.findRenderObject()
+                      as RenderRepaintBoundary?;
+                  if (boundary != null) {
+                    final image = await boundary.toImage(pixelRatio: 2.5);
+                    final byteData =
+                        await image.toByteData(format: ui.ImageByteFormat.png);
+                    if (byteData != null) {
+                      await Share.shareXFiles(
+                        [
+                          XFile.fromData(
+                            byteData.buffer.asUint8List(),
+                            mimeType: 'image/png',
+                            name: 'verse_card.png',
+                          ),
+                        ],
+                        text: '${fav.reference} — The Word (வார்த்தை)',
+                      );
+                    }
+                  }
+                } catch (_) {}
+                if (dialogContext.mounted) {
+                  Navigator.of(dialogContext).pop();
+                }
+              },
+              icon: const Icon(Icons.share_rounded, size: 18),
+              label: const Text('Share Image'),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -111,6 +213,15 @@ class FavoritesScreen extends StatelessWidget {
                                             style: theme.textTheme.labelSmall,
                                           ),
                                           visualDensity: VisualDensity.compact,
+                                        ),
+                                        IconButton(
+                                          tooltip: 'Share as image card',
+                                          onPressed: () =>
+                                              _shareVerseCard(context, fav),
+                                          icon: Icon(
+                                            Icons.image_outlined,
+                                            color: colorScheme.primary,
+                                          ),
                                         ),
                                         IconButton(
                                           tooltip: 'Remove favorite',
