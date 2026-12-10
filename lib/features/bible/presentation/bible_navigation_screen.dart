@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/bible_books_data.dart';
 import '../domain/bible_book.dart';
+import 'bible_search_screen.dart';
 import 'chapter_selection_screen.dart';
 
 /// Displays all 66 Bible books separated into Old and New Testaments with search.
@@ -61,6 +62,19 @@ class _BibleNavigationScreenState extends State<BibleNavigationScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Bible Books'),
+        actions: [
+          IconButton(
+            tooltip: 'Search all verses',
+            icon: const Icon(Icons.manage_search_rounded),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const BibleSearchScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: SafeArea(
         child: Center(

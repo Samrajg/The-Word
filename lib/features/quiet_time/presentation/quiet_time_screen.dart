@@ -57,6 +57,20 @@ class _QuietTimeScreenState extends State<QuietTimeScreen> {
   String _formattedDate(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+  int _calculateStreak() {
+    final now = DateTime.now();
+    var cursor = DateTime(now.year, now.month, now.day);
+    if (!_completedDates.contains(_dateKey(cursor))) {
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    var streak = 0;
+    while (_completedDates.contains(_dateKey(cursor))) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -217,9 +231,37 @@ class _QuietTimeScreenState extends State<QuietTimeScreen> {
     ];
     const weekDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
+    final streak = _calculateStreak();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.local_fire_department_rounded,
+                  color: colorScheme.tertiary,
+                  size: 22,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  isTamil
+                      ? 'தொடர் நாட்கள்: $streak'
+                      : 'Current Streak: $streak ${streak == 1 ? 'Day' : 'Days'}',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: colorScheme.primary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
         RepaintBoundary(
           key: _calendarRepaintKey,
           child: Card(
@@ -434,9 +476,37 @@ class _QuietTimeScreenState extends State<QuietTimeScreen> {
     final methodTitle =
         _selectedMethod == MeditationMethod.aspect ? 'ASPECT' : 'SOAP';
 
+    final streak = _calculateStreak();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.local_fire_department_rounded,
+                  color: colorScheme.tertiary,
+                  size: 22,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  isTamil
+                      ? 'தொடர் நாட்கள்: $streak'
+                      : 'Current Streak: $streak ${streak == 1 ? 'Day' : 'Days'}',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: colorScheme.primary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
         RepaintBoundary(
           key: _journalRepaintKey,
           child: Container(

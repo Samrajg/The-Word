@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,6 +15,10 @@ class AppState extends ChangeNotifier {
   static const String _keyFavorites = 'favorites';
   static const String _keyLastReadBookId = 'last_read_book_id';
   static const String _keyLastReadChapter = 'last_read_chapter';
+  static const String _keyHighlights = 'highlights';
+  static const String _keyReminderEnabled = 'reminder_enabled';
+  static const String _keyReminderHour = 'reminder_hour';
+  static const String _keyReminderMinute = 'reminder_minute';
 
   SharedPreferences? _prefs;
 
@@ -23,6 +29,10 @@ class AppState extends ChangeNotifier {
   int _currentTabIndex = 0;
   int _lastReadBookId = 43; // Default: John
   int _lastReadChapter = 1;
+  Map<String, String> _highlights = {};
+  bool _reminderEnabled = false;
+  int _reminderHour = 7;
+  int _reminderMinute = 0;
 
   bool get isTamil => _isTamil;
   ThemeMode get themeMode => _themeMode;
@@ -32,6 +42,10 @@ class AppState extends ChangeNotifier {
   int get currentTabIndex => _currentTabIndex;
   int get lastReadBookId => _lastReadBookId;
   int get lastReadChapter => _lastReadChapter;
+  Map<String, String> get highlights => Map.unmodifiable(_highlights);
+  bool get reminderEnabled => _reminderEnabled;
+  int get reminderHour => _reminderHour;
+  int get reminderMinute => _reminderMinute;
 
   /// Loads persisted preferences and favorites from SharedPreferences.
   Future<void> load() async {
@@ -51,7 +65,42 @@ class AppState extends ChangeNotifier {
         .toList();
     _lastReadBookId = _prefs!.getInt(_keyLastReadBookId) ?? 43;
     _lastReadChapter = _prefs!.getInt(_keyLastReadChapter) ?? 1;
+    final rawHighlights = _prefs!.getString(_keyHighlights);
+    if (rawHighlights != null) {
+      _highlights = Map<String, String>.from(
+        jsonDecode(rawHighlights) as Map<String, dynamic>,
+      );
+    }
+    _reminderEnabled = _prefs!.getBool(_keyReminderEnabled) ?? false;
+    _reminderHour = _prefs!.getInt(_keyReminderHour) ?? 7;
+    _reminderMinute = _prefs!.getInt(_keyReminderMinute) ?? 0;
     notifyListeners();
+  }
+
+  String? highlightFor(String verseId) => _highlights[verseId];
+
+  Future<void> setHighlight(String verseId, String? colorKey) async {
+    if (colorKey == null) {
+      _highlights.remove(verseId);
+    } else {
+      _highlights[verseId] = colorKey;
+    }
+    notifyListeners();
+    await _prefs?.setString(_keyHighlights, jsonEncode(_highlights));
+  }
+
+  Future<void> setReminder({
+    required bool enabled,
+    int? hour,
+    int? minute,
+  }) async {
+    _reminderEnabled = enabled;
+    if (hour != null) _reminderHour = hour;
+    if (minute != null) _reminderMinute = minute;
+    notifyListeners();
+    await _prefs?.setBool(_keyReminderEnabled, _reminderEnabled);
+    await _prefs?.setInt(_keyReminderHour, _reminderHour);
+    await _prefs?.setInt(_keyReminderMinute, _reminderMinute);
   }
 
   Future<void> setLastRead(int bookId, int chapter) async {
