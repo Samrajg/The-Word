@@ -1,0 +1,297 @@
+import 'package:flutter/material.dart';
+
+import '../data/demo_scripture_data.dart';
+import '../domain/bible_book.dart';
+
+/// Distraction-free Bible reading interface with separate Scripture and
+/// Explanation sections, Tamil/English toggle, font size controls, and
+/// chapter boundary navigation.
+class BibleReadingScreen extends StatefulWidget {
+  const BibleReadingScreen({
+    super.key,
+    required this.book,
+    required this.initialChapter,
+  });
+
+  final BibleBook book;
+  final int initialChapter;
+
+  @override
+  State<BibleReadingScreen> createState() => _BibleReadingScreenState();
+}
+
+class _BibleReadingScreenState extends State<BibleReadingScreen> {
+  late int _currentChapter;
+  bool _isTamil = false;
+  double _fontSize = 18.0;
+
+  static const double _minFontSize = 14.0;
+  static const double _maxFontSize = 26.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentChapter = widget.initialChapter.clamp(1, widget.book.chapterCount);
+  }
+
+  bool get _hasPreviousChapter => _currentChapter > 1;
+  bool get _hasNextChapter => _currentChapter < widget.book.chapterCount;
+
+  void _goToPreviousChapter() {
+    if (_hasPreviousChapter) {
+      setState(() {
+        _currentChapter--;
+      });
+    }
+  }
+
+  void _goToNextChapter() {
+    if (_hasNextChapter) {
+      setState(() {
+        _currentChapter++;
+      });
+    }
+  }
+
+  void _decreaseFontSize() {
+    if (_fontSize > _minFontSize) {
+      setState(() {
+        _fontSize -= 2.0;
+      });
+    }
+  }
+
+  void _increaseFontSize() {
+    if (_fontSize < _maxFontSize) {
+      setState(() {
+        _fontSize += 2.0;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final verses = DemoScriptureData.getDemoVerses(
+      widget.book,
+      _currentChapter,
+    );
+    final explanation = DemoScriptureData.getDemoExplanation(
+      book: widget.book,
+      chapter: _currentChapter,
+      isTamil: _isTamil,
+    );
+
+    final bookTitle =
+        _isTamil ? widget.book.tamilName : widget.book.englishName;
+    final chapterLabel =
+        _isTamil ? 'அதிகாரம் $_currentChapter' : 'Chapter $_currentChapter';
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('$bookTitle $_currentChapter'),
+        actions: [
+          // Font Size Controls
+          IconButton(
+            tooltip: 'Decrease font size',
+            onPressed: _fontSize > _minFontSize ? _decreaseFontSize : null,
+            icon: const Icon(Icons.text_decrease_rounded),
+          ),
+          IconButton(
+            tooltip: 'Increase font size',
+            onPressed: _fontSize < _maxFontSize ? _increaseFontSize : null,
+            icon: const Icon(Icons.text_increase_rounded),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Language Toggle Bar
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        chapterLabel,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: colorScheme.primary,
+                        ),
+                      ),
+                      SegmentedButton<bool>(
+                        segments: const [
+                          ButtonSegment<bool>(
+                            value: false,
+                            label: Text('English'),
+                          ),
+                          ButtonSegment<bool>(
+                            value: true,
+                            label: Text('தமிழ்'),
+                          ),
+                        ],
+                        selected: {_isTamil},
+                        onSelectionChanged: (selection) {
+                          setState(() {
+                            _isTamil = selection.first;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // Scrollable Reading Area
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 680),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Original Scripture Section (Clearly Labelled)
+                        Text(
+                          _isTamil
+                              ? 'வேத வசனம் (மாதிரி)'
+                              : 'SCRIPTURE (DEMO PLACEHOLDER)',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.8,
+                            color: colorScheme.primary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        ...verses.map(
+                          (verse) => Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: RichText(
+                              text: TextSpan(
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  fontSize: _fontSize,
+                                  height: _isTamil ? 1.75 : 1.65,
+                                  color: colorScheme.onSurface,
+                                ),
+                                children: [
+                                  TextSpan(
+                                    text: '${verse.number}  ',
+                                    style: TextStyle(
+                                      fontSize: _fontSize * 0.78,
+                                      fontWeight: FontWeight.w700,
+                                      color: colorScheme.primary,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: _isTamil
+                                        ? verse.tamilText
+                                        : verse.englishText,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+                        const Divider(),
+                        const SizedBox(height: 16),
+
+                        // Separately Labelled Explanation Area
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            color: colorScheme.secondaryContainer
+                                .withValues(alpha: 0.35),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: colorScheme.outlineVariant
+                                  .withValues(alpha: 0.4),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _isTamil
+                                    ? 'எளிய விளக்கம் (மாதிரி)'
+                                    : 'SIMPLE EXPLANATION (DEMO)',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.8,
+                                  color: colorScheme.secondary,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                explanation,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontSize: _fontSize * 0.9,
+                                  height: _isTamil ? 1.7 : 1.6,
+                                  color: colorScheme.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            // Bottom Chapter Boundary Navigation
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              decoration: BoxDecoration(
+                color: colorScheme.surface,
+                border: Border(
+                  top: BorderSide(
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+                  ),
+                ),
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed:
+                            _hasPreviousChapter ? _goToPreviousChapter : null,
+                        icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                        label: const Text('Previous'),
+                      ),
+                      Text(
+                        '$_currentChapter / ${widget.book.chapterCount}',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _hasNextChapter ? _goToNextChapter : null,
+                        icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                        label: const Text('Next'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
