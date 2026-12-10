@@ -97,12 +97,12 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      CircleAvatar(
-                        backgroundColor:
-                            colorScheme.primaryContainer.withValues(alpha: 0.6),
-                        child: Icon(
-                          Icons.menu_book_rounded,
-                          color: colorScheme.primary,
+                      ClipOval(
+                        child: Image.asset(
+                          'assets/images/app_logo.png',
+                          width: 44,
+                          height: 44,
+                          fit: BoxFit.cover,
                         ),
                       ),
                     ],
