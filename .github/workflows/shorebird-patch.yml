@@ -34,7 +34,7 @@ jobs:
           if [ "${{ github.event.inputs.action }}" = "release" ]; then
             shorebird release --platforms=android --artifact=apk --flutter-version=3.47.4
           else
-            shorebird patch --platforms=android --release-version=latest
+            shorebird patch --platforms=android --release-version=latest --allow-asset-diffs
           fi
 
       - name: Upload Release APK
