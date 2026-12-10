@@ -1,0 +1,22 @@
+name: Shorebird OTA Patch
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  patch-android:
+    name: Patch Android App
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Shorebird
+        uses: shorebirdtech/setup-shorebird@v1
+
+      - name: Patch Android release
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+        run: shorebird patch android --force
