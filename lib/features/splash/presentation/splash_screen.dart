@@ -80,20 +80,20 @@ class _SplashScreenState extends State<SplashScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  width: 92,
-                  height: 92,
+                  width: 108,
+                  height: 108,
                   decoration: BoxDecoration(
-                    color: colorScheme.primaryContainer,
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: colorScheme.tertiary.withValues(alpha: 0.7),
                       width: 2,
                     ),
                   ),
-                  child: Icon(
-                    Icons.menu_book_rounded,
-                    size: 44,
-                    color: colorScheme.primary,
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/images/app_logo.png',
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
