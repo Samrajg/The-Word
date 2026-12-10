@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../home/presentation/home_screen.dart';
+import '../../navigation/presentation/main_shell.dart';
 
 /// Lightweight splash screen with subtle fade-in and automatic navigation to Home.
 class SplashScreen extends StatefulWidget {
@@ -43,7 +43,7 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => const HomeScreen(),
+        builder: (_) => const MainShell(),
       ),
     );
   }

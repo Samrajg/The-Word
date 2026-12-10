@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/state/app_state.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../bible/data/bible_books_data.dart';
 import '../../bible/domain/bible_book.dart';
@@ -33,14 +34,19 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  void _showFavoritesPlaceholder(BuildContext context) {
+  void _openFavorites(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<AppStateScope>();
+    if (scope != null) {
+      scope.notifier!.setTabIndex(3);
+      return;
+    }
     showDialog<void>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text('Favorites'),
           content: const Text(
-            'Saved verses and Favorites management will be implemented in Phase 3.',
+            'Open the Favorites tab from the bottom navigation bar.',
           ),
           actions: [
             TextButton(
@@ -252,8 +258,8 @@ class HomeScreen extends StatelessWidget {
                   _ShortcutCard(
                     icon: Icons.favorite_border_rounded,
                     title: 'Favorites',
-                    subtitle: 'Saved verses (Coming in Phase 3)',
-                    onTap: () => _showFavoritesPlaceholder(context),
+                    subtitle: 'View your saved verses',
+                    onTap: () => _openFavorites(context),
                   ),
                 ],
               ),
