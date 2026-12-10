@@ -34,7 +34,7 @@ jobs:
           if [ "${{ github.event.inputs.action }}" = "release" ]; then
             shorebird release --platforms=android --flutter-version=3.47.4
           else
-            shorebird patch --platforms=android
+            shorebird patch --platforms=android --release-version=latest
           fi
 
   ios:
@@ -54,5 +54,5 @@ jobs:
           if [ "${{ github.event.inputs.action }}" = "release" ]; then
             shorebird release --platforms=ios --flutter-version=3.47.4
           else
-            shorebird patch --platforms=ios
+            shorebird patch --platforms=ios --release-version=latest
           fi
