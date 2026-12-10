@@ -23,14 +23,12 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  void _openContinueReading(BuildContext context) {
-    // Sample starting point: John (id 43) Chapter 1
-    final john = allBibleBooks.firstWhere((book) => book.id == 43);
+  void _openContinueReading(BuildContext context, BibleBook book, int chapter) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BibleReadingScreen(
-          book: john,
-          initialChapter: 1,
+          book: book,
+          initialChapter: chapter,
         ),
       ),
     );
@@ -182,57 +180,74 @@ class HomeScreen extends StatelessWidget {
                     subtitle: 'Resume where you left off',
                   ),
                   const SizedBox(height: 12),
-                  Card(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () => _openContinueReading(context),
-                      child: Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: colorScheme.primaryContainer
-                                    .withValues(alpha: 0.7),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                Icons.auto_stories_rounded,
-                                color: colorScheme.primary,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'John • யோவான்',
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                  Builder(
+                    builder: (context) {
+                      final scope = context
+                          .dependOnInheritedWidgetOfExactType<AppStateScope>();
+                      final appState = scope?.notifier;
+                      final bookId = appState?.lastReadBookId ?? 43;
+                      final chapter = appState?.lastReadChapter ?? 1;
+                      final lastBook = allBibleBooks.firstWhere(
+                        (b) => b.id == bookId,
+                        orElse: () => allBibleBooks.first,
+                      );
+
+                      return Card(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () =>
+                              _openContinueReading(context, lastBook, chapter),
+                          child: Padding(
+                            padding: const EdgeInsets.all(18),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.primaryContainer
+                                        .withValues(alpha: 0.7),
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    'Chapter 1 (Sample Reading)',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
+                                  child: Icon(
+                                    Icons.auto_stories_rounded,
+                                    color: colorScheme.primary,
                                   ),
-                                ],
-                              ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${lastBook.englishName} • ${lastBook.tamilName}',
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Chapter $chapter',
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  size: 16,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ],
                             ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 16,
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 24),
 

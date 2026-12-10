@@ -11,6 +11,8 @@ class AppState extends ChangeNotifier {
   static const String _keyThemeMode = 'theme_mode';
   static const String _keyFontSize = 'font_size';
   static const String _keyFavorites = 'favorites';
+  static const String _keyLastReadBookId = 'last_read_book_id';
+  static const String _keyLastReadChapter = 'last_read_chapter';
 
   SharedPreferences? _prefs;
 
@@ -19,6 +21,8 @@ class AppState extends ChangeNotifier {
   double _fontSize = 18.0;
   List<FavoriteVerse> _favorites = [];
   int _currentTabIndex = 0;
+  int _lastReadBookId = 43; // Default: John
+  int _lastReadChapter = 1;
 
   bool get isTamil => _isTamil;
   ThemeMode get themeMode => _themeMode;
@@ -26,6 +30,8 @@ class AppState extends ChangeNotifier {
   double get fontSize => _fontSize;
   List<FavoriteVerse> get favorites => List.unmodifiable(_favorites);
   int get currentTabIndex => _currentTabIndex;
+  int get lastReadBookId => _lastReadBookId;
+  int get lastReadChapter => _lastReadChapter;
 
   /// Loads persisted preferences and favorites from SharedPreferences.
   Future<void> load() async {
@@ -43,7 +49,18 @@ class AppState extends ChangeNotifier {
     _favorites = rawFavorites
         .map((item) => FavoriteVerse.fromJsonString(item))
         .toList();
+    _lastReadBookId = _prefs!.getInt(_keyLastReadBookId) ?? 43;
+    _lastReadChapter = _prefs!.getInt(_keyLastReadChapter) ?? 1;
     notifyListeners();
+  }
+
+  Future<void> setLastRead(int bookId, int chapter) async {
+    if (_lastReadBookId == bookId && _lastReadChapter == chapter) return;
+    _lastReadBookId = bookId;
+    _lastReadChapter = chapter;
+    notifyListeners();
+    await _prefs?.setInt(_keyLastReadBookId, bookId);
+    await _prefs?.setInt(_keyLastReadChapter, chapter);
   }
 
   Future<void> setLanguage({required bool isTamil}) async {

@@ -47,6 +47,11 @@ class _BibleReadingScreenState extends State<BibleReadingScreen> {
       if (scope != null) {
         _isTamil = scope.notifier!.isTamil;
         _fontSize = scope.notifier!.fontSize;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            scope.notifier!.setLastRead(widget.book.id, _currentChapter);
+          }
+        });
       }
       _initializedFromState = true;
     }
@@ -60,6 +65,10 @@ class _BibleReadingScreenState extends State<BibleReadingScreen> {
       setState(() {
         _currentChapter--;
       });
+      context
+          .dependOnInheritedWidgetOfExactType<AppStateScope>()
+          ?.notifier
+          ?.setLastRead(widget.book.id, _currentChapter);
     }
   }
 
@@ -68,6 +77,10 @@ class _BibleReadingScreenState extends State<BibleReadingScreen> {
       setState(() {
         _currentChapter++;
       });
+      context
+          .dependOnInheritedWidgetOfExactType<AppStateScope>()
+          ?.notifier
+          ?.setLastRead(widget.book.id, _currentChapter);
     }
   }
 
