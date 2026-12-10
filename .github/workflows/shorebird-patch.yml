@@ -32,9 +32,9 @@ jobs:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
         run: |
           if [ "${{ github.event.inputs.action }}" = "release" ]; then
-            shorebird release --platforms=android --flutter-version=3.47.4 --force
+            shorebird release --platforms=android --flutter-version=3.47.4
           else
-            shorebird patch --platforms=android --force
+            shorebird patch --platforms=android
           fi
 
   ios:
@@ -52,7 +52,7 @@ jobs:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
         run: |
           if [ "${{ github.event.inputs.action }}" = "release" ]; then
-            shorebird release --platforms=ios --flutter-version=3.47.4 --force
+            shorebird release --platforms=ios --flutter-version=3.47.4
           else
-            shorebird patch --platforms=ios --force
+            shorebird patch --platforms=ios
           fi
