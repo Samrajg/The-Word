@@ -80,11 +80,15 @@ class _SplashScreenState extends State<SplashScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  width: 88,
-                  height: 88,
+                  width: 92,
+                  height: 92,
                   decoration: BoxDecoration(
-                    color: colorScheme.primary.withValues(alpha: 0.1),
+                    color: colorScheme.primaryContainer,
                     shape: BoxShape.circle,
+                    border: Border.all(
+                      color: colorScheme.tertiary.withValues(alpha: 0.7),
+                      width: 2,
+                    ),
                   ),
                   child: Icon(
                     Icons.menu_book_rounded,

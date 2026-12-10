@@ -127,14 +127,18 @@ class HomeScreen extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: colorScheme.secondaryContainer,
+                              color: colorScheme.tertiary.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color:
+                                    colorScheme.tertiary.withValues(alpha: 0.5),
+                              ),
                             ),
                             child: Text(
                               'DEMO VERSE',
                               style: theme.textTheme.labelSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: colorScheme.onSecondaryContainer,
+                                color: colorScheme.tertiary,
                                 letterSpacing: 0.8,
                               ),
                             ),

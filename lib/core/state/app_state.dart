@@ -8,14 +8,14 @@ class AppState extends ChangeNotifier {
   AppState([this._prefs]);
 
   static const String _keyIsTamil = 'is_tamil';
-  static const String _keyIsDarkMode = 'is_dark_mode';
+  static const String _keyThemeMode = 'theme_mode';
   static const String _keyFontSize = 'font_size';
   static const String _keyFavorites = 'favorites';
 
   SharedPreferences? _prefs;
 
   bool _isTamil = false;
-  ThemeMode _themeMode = ThemeMode.light;
+  ThemeMode _themeMode = ThemeMode.system;
   double _fontSize = 18.0;
   List<FavoriteVerse> _favorites = [];
   int _currentTabIndex = 0;
@@ -31,8 +31,12 @@ class AppState extends ChangeNotifier {
   Future<void> load() async {
     _prefs ??= await SharedPreferences.getInstance();
     _isTamil = _prefs!.getBool(_keyIsTamil) ?? false;
-    final isDark = _prefs!.getBool(_keyIsDarkMode) ?? false;
-    _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
+    final savedTheme = _prefs!.getString(_keyThemeMode);
+    _themeMode = switch (savedTheme) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
     _fontSize = (_prefs!.getDouble(_keyFontSize) ?? 18.0).clamp(14.0, 26.0);
 
     final rawFavorites = _prefs!.getStringList(_keyFavorites) ?? [];
@@ -53,7 +57,12 @@ class AppState extends ChangeNotifier {
     if (_themeMode == mode) return;
     _themeMode = mode;
     notifyListeners();
-    await _prefs?.setBool(_keyIsDarkMode, mode == ThemeMode.dark);
+    final value = switch (mode) {
+      ThemeMode.light => 'light',
+      ThemeMode.dark => 'dark',
+      ThemeMode.system => 'system',
+    };
+    await _prefs?.setString(_keyThemeMode, value);
   }
 
   Future<void> setFontSize(double size) async {

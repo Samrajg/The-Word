@@ -65,8 +65,8 @@ class SettingsScreen extends StatelessWidget {
                   SectionHeader(
                     title: isTamil ? 'தோற்றம்' : 'Appearance',
                     subtitle: isTamil
-                        ? 'ஒளி அல்லது இருண்ட பயன்முறையைத் தேர்ந்தெடுக்கவும்'
-                        : 'Choose Light or Dark theme',
+                        ? 'கணினி இயல்புநிலை, ஒளி அல்லது இருண்ட பயன்முறையைத் தேர்ந்தெடுக்கவும்'
+                        : 'Choose System Default, Light, or Dark theme',
                   ),
                   const SizedBox(height: 10),
                   Card(
@@ -76,6 +76,11 @@ class SettingsScreen extends StatelessWidget {
                         width: double.infinity,
                         child: SegmentedButton<ThemeMode>(
                           segments: [
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.system,
+                              icon: const Icon(Icons.brightness_auto_outlined),
+                              label: Text(isTamil ? 'கணினி' : 'System'),
+                            ),
                             ButtonSegment<ThemeMode>(
                               value: ThemeMode.light,
                               icon: const Icon(Icons.light_mode_outlined),

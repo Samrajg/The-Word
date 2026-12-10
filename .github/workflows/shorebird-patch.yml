@@ -1,13 +1,24 @@
-name: Shorebird OTA Patch
+name: Shorebird OTA Release & Patch
 
 on:
   push:
     branches:
       - main
+      - Main
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Action to run'
+        required: true
+        default: 'patch'
+        type: choice
+        options:
+          - patch
+          - release
 
 jobs:
-  patch-android:
-    name: Patch Android App
+  android:
+    name: Shorebird Android
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -16,7 +27,32 @@ jobs:
       - name: Setup Shorebird
         uses: shorebirdtech/setup-shorebird@v1
 
-      - name: Patch Android release
+      - name: Run Shorebird ${{ github.event.inputs.action || 'patch' }} (Android)
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
-        run: shorebird patch android --force
+        run: |
+          if [ "${{ github.event.inputs.action }}" = "release" ]; then
+            shorebird release --platforms=android --flutter-version=3.47.4 --force
+          else
+            shorebird patch --platforms=android --force
+          fi
+
+  ios:
+    name: Shorebird iOS
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Shorebird
+        uses: shorebirdtech/setup-shorebird@v1
+
+      - name: Run Shorebird ${{ github.event.inputs.action || 'patch' }} (iOS)
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+        run: |
+          if [ "${{ github.event.inputs.action }}" = "release" ]; then
+            shorebird release --platforms=ios --flutter-version=3.47.4 --force
+          else
+            shorebird patch --platforms=ios --force
+          fi
